@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <title>Store ERP Mobile — Restaurant Inventory & Approval</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --info: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .header-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sync-pill {
+      font-size: 0.7rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #fbbf24;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    .sync-pill.live {
+      background: #14532d;
+      color: #86efac;
+      border-color: #166534;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 14px auto;
+      padding: 0 12px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      margin: 0;
+      padding: 13px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.cols-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(234, 88, 12, 0.25);
+      border-color: var(--primary);
+    }
+
+    button.btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--primary);
+      color: #ffffff;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button.btn:hover {
+      background: var(--primary-dark);
+    }
+
+    button.btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-inline {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-ok {
+      background: var(--success);
+    }
+
+    .btn-ok:hover {
+      background: #15803d;
+    }
+
+    .btn-no {
+      background: var(--danger);
+    }
+
+    .btn-no:hover {
+      background: #b91c1c;
+    }
+
+    .btn-gray {
+      background: #475569;
+    }
+
+    .btn-gray:hover {
+      background: #334155;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .b-low {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .b-ok {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .b-pend {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 10px;
+      position: relative;
+      min-width: 54px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: #fff7ed;
+    }
+
+    .dot-badge {
+      position: absolute;
+      top: 1px;
+      right: 4px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .perm-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    @media (min-width: 640px) {
+      .perm-list {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .perm-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .perm-item input {
+      width: auto;
+      margin: 0;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .notice {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .login-box {
+      max-width: 420px;
+      margin: 28px auto;
+    }
+
+    .message-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+
+    .message-banner.info {
+      display: block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .message-banner.success {
+      display: block;
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .message-banner.error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .pending-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+
+    .pending-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 4px 0 6px;
+    }
+
+    .pending-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Application Header -->
+  <header>
+    <div>
+      <h1 id="hdrTitle">Store ERP Mobile</h1>
+      <div id="hdrUserSub" class="header-sub">PIN Login Required</div>
+    </div>
+    <div class="header-right">
+      <span id="syncStatus" class="sync-pill">Local Mode</span>
+      <button id="logoutBtn" class="btn btn-inline btn-gray" style="display:none;" onclick="logoutUser()">Switch User</button>
+    </div>
+  </header>
+
+  <!-- Global Feedback Banner (Replaces alert/confirm) -->
+  <div class="container" style="margin-bottom: 0;">
+    <div id="feedbackBanner" class="message-banner"></div>
+  </div>
+
+  <!-- PIN Login Screen -->
+  <div id="loginScreen" class="container login-box">
+    <div class="card">
+      <h3 class="card-title">User PIN Login</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin:0 0 12px; line-height:1.45;">
+        Apna account select karein aur PIN enter karein.<br>
+        Default <strong>Main Admin</strong> PIN: <b>1234</b> | <strong>Store Manager</strong> PIN: <b>1111</b>
+      </p>
+      <div class="form-grid">
+        <div>
+          <label for="loginUserSelect">Select User</label>
+          <select id="loginUserSelect"></select>
+        </div>
+        <div>
+          <label for="loginPin">PIN Code</label>
+          <input type="password" id="loginPin" inputmode="numeric" placeholder="Enter PIN">
+        </div>
+        <button class="btn" onclick="doLogin()">Login to Store</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Authenticated Mobile App -->
+  <div id="appShell" class="container" style="display:none;">
+
+    <!-- 1. Stock Dashboard -->
+    <section id="sec-home" class="section">
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <div class="stat-label">Store Items</div>
+          <div class="stat-num" id="stItems">0</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Low Stock</div>
+          <div class="stat-num" style="color:var(--danger)" id="stLow">0</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Stock Value</div>
+          <div class="stat-num" id="stVal">Rs. 0</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Pending Approval</div>
+          <div class="stat-num" style="color:var(--warning)" id="stPend">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Available Store Stock</span>
+          <button class="btn btn-inline btn-gray" onclick="exportStockCSV()">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Stock</th>
+                <th>Min Alert</th>
+                <th>Rate</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="homeStockBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Stock In (Party Purchase) -->
+    <section id="sec-in" class="section">
+      <div class="card">
+        <h3 class="card-title">Stock In (Party Purchase)</h3>
+        <div id="inNotice" class="notice" style="display:none;"></div>
+        <div class="form-grid cols-3">
+          <div>
+            <label for="inParty">Party / Supplier</label>
+            <select id="inParty"></select>
+          </div>
+          <div>
+            <label for="inDate">Purchase Date</label>
+            <input type="date" id="inDate">
+          </div>
+          <div>
+            <label for="inPay">Payment Type</label>
+            <select id="inPay">
+              <option value="Credit">Credit (Udhaar)</option>
+              <option value="Cash">Cash</option>
+              <option value="Online">Online / Bank</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid cols-3" style="margin-top:12px;">
+          <div>
+            <label for="inItem">Select Item</label>
+            <select id="inItem" onchange="syncInRate()"></select>
+          </div>
+          <div>
+            <label for="inQty">Quantity</label>
+            <input type="number" id="inQty" inputmode="decimal" min="0.01" step="0.1" placeholder="e.g. 10">
+          </div>
+          <div id="inRateBox">
+            <label for="inRate">Rate (Rs.)</label>
+            <input type="number" id="inRate" inputmode="decimal" min="0" step="0.01">
+          </div>
+        </div>
+        <button class="btn btn-gray" style="margin-top:10px;" onclick="addInItem()">+ Add Item to Purchase</button>
+
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Total</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="inCartBody"></tbody>
+          </table>
+        </div>
+        <div id="inGrandTotal" style="margin:12px 0; font-weight:800; font-size:0.95rem;">Total: Rs. 0</div>
+        <button class="btn" onclick="submitIn()">Submit Purchase</button>
+      </div>
+    </section>
+
+    <!-- 3. Stock Out (Department Issuance) -->
+    <section id="sec-out" class="section">
+      <div class="card">
+        <h3 class="card-title">Stock Out (Issue to Department)</h3>
+        <div id="outNotice" class="notice" style="display:none;"></div>
+        <div class="form-grid cols-2">
+          <div>
+            <label for="outDept">Restaurant Department</label>
+            <select id="outDept">
+              <option>Kitchen / Hot Line</option>
+              <option>Pizza Station</option>
+              <option>Burger & Fryer</option>
+              <option>Bakery</option>
+              <option>Bar & Drinks</option>
+              <option>Packaging</option>
+              <option>Cleaning</option>
+            </select>
+          </div>
+          <div>
+            <label for="outDate">Issue Date</label>
+            <input type="date" id="outDate">
+          </div>
+        </div>
+
+        <div class="form-grid cols-2" style="margin-top:12px;">
+          <div>
+            <label for="outItem">Select Item</label>
+            <select id="outItem"></select>
+          </div>
+          <div>
+            <label for="outQty">Issue Quantity</label>
+            <input type="number" id="outQty" inputmode="decimal" min="0.01" step="0.1" placeholder="e.g. 5">
+          </div>
+        </div>
+        <button class="btn btn-gray" style="margin-top:10px;" onclick="addOutItem()">+ Add Item to Issue</button>
+
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Issue Qty</th>
+                <th>Est. Cost</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="outCartBody"></tbody>
+          </table>
+        </div>
+        <button class="btn" style="margin-top:12px;" onclick="submitOut()">Submit Department Issue</button>
+      </div>
+    </section>
+
+    <!-- 4. Admin Approvals & Invoices -->
+    <section id="sec-app" class="section">
+      <div class="card">
+        <h3 class="card-title">Pending Admin Approvals</h3>
+        <div id="pendingList"></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Approved Invoices & Vouchers</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Inv #</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Party / Dept</th>
+                <th>Amount</th>
+                <th>Approved By</th>
+              </tr>
+            </thead>
+            <tbody id="invBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. More: Cloud Sync, Items & Rates, Parties & Ledger, Users -->
+    <section id="sec-more" class="section">
+      <!-- Firebase Realtime Sync Setup -->
+      <div class="card" id="cloudCard">
+        <h3 class="card-title">Firebase Realtime Cloud Sync (iPhone &amp; Android)</h3>
+        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 10px; line-height:1.4;">
+          Apna Firebase Realtime Database URL paste karein taake iPhone aur Android par data real-time sync ho.
+        </p>
+        <label for="fbUrlInput">Firebase Realtime Database URL</label>
+        <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn btn-ok" onclick="saveFirebaseUrl()">Connect &amp; Sync</button>
+          <button class="btn btn-gray" onclick="clearFirebaseUrl()">Disconnect</button>
+        </div>
+      </div>
+
+      <!-- Items & Rates -->
+      <div class="card" id="itemsCard">
+        <h3 class="card-title">Add / Update Item &amp; Rate</h3>
+        <div class="form-grid cols-2">
+          <div>
+            <label for="mItemName">Item Name</label>
+            <input type="text" id="mItemName" placeholder="e.g. Burger Buns">
+          </div>
+          <div>
+            <label for="mItemUnit">Unit</label>
+            <input type="text" id="mItemUnit" placeholder="kg / pcs / ltr">
+          </div>
+          <div id="mItemRateWrap">
+            <label for="mItemRate">Rate (Rs.)</label>
+            <input type="number" id="mItemRate" inputmode="decimal" min="0" step="0.01" value="0">
+          </div>
+          <div>
+            <label for="mItemMin">Min Stock Alert</label>
+            <input type="number" id="mItemMin" inputmode="decimal" min="0" step="0.1" value="10">
+          </div>
+        </div>
+        <button class="btn" style="margin-top:10px;" onclick="saveMasterItem()">Save Item</button>
+      </div>
+
+      <!-- Parties & Ledger -->
+      <div class="card" id="partiesCard">
+        <h3 class="card-title">Parties &amp; Party Ledger</h3>
+        <div class="form-grid cols-2">
+          <div>
+            <label for="mPartyName">Party / Supplier Name</label>
+            <input type="text" id="mPartyName" placeholder="Supplier Name">
+          </div>
+          <div>
+            <label for="mPartyPhone">Phone Number</label>
+            <input type="text" id="mPartyPhone" placeholder="03xx-xxxxxxx">
+          </div>
+        </div>
+        <button class="btn btn-gray" style="margin-top:10px;" onclick="addMasterParty()">Add Party</button>
+
+        <div id="payBox" style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+          <h4 style="margin:0 0 8px; font-size:0.9rem;">Record Payment to Party</h4>
+          <div class="form-grid cols-2">
+            <div>
+              <label for="mPayParty">Select Party</label>
+              <select id="mPayParty"></select>
+            </div>
+            <div>
+              <label for="mPayAmt">Amount Paid (Rs.)</label>
+              <input type="number" id="mPayAmt" inputmode="decimal" min="0.01" step="0.01">
+            </div>
+          </div>
+          <button class="btn btn-ok" style="margin-top:10px;" onclick="addPartyPay()">Save Payment</button>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Party</th>
+                <th>Detail</th>
+                <th>Cr (+)</th>
+                <th>Dr (-)</th>
+                <th>Balance</th>
+              </tr>
+            </thead>
+            <tbody id="mLedgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- User & Permission Management -->
+      <div class="card" id="usersCard">
+        <h3 class="card-title">Create User &amp; Permissions</h3>
+        <div class="form-grid cols-2">
+          <div>
+            <label for="uName">User Name</label>
+            <input type="text" id="uName" placeholder="e.g. Store Manager">
+          </div>
+          <div>
+            <label for="uPin">Login PIN (4+ digits)</label>
+            <input type="text" id="uPin" inputmode="numeric" placeholder="e.g. 2222">
+          </div>
+        </div>
+        <div class="perm-list">
+          <label class="perm-item"><input type="checkbox" id="up_in" checked> Stock In</label>
+          <label class="perm-item"><input type="checkbox" id="up_out" checked> Stock Out</label>
+          <label class="perm-item"><input type="checkbox" id="up_rates"> <strong>See Rates</strong></label>
+          <label class="perm-item"><input type="checkbox" id="up_app"> <strong>Admin Approve</strong></label>
+          <label class="perm-item"><input type="checkbox" id="up_items"> Edit Items</label>
+          <label class="perm-item"><input type="checkbox" id="up_parties"> Parties/Ledger</label>
+          <label class="perm-item"><input type="checkbox" id="up_users"> Manage Users</label>
+        </div>
+        <button class="btn" onclick="addSystemUser()">Create User</button>
+
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>PIN</th>
+                <th>Rates</th>
+                <th>Approve</th>
+              </tr>
+            </thead>
+            <tbody id="mUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav" style="display:none;">
+    <button class="nav-btn active" id="bn-home" onclick="goTab('home')"><span>Stock</span></button>
+    <button class="nav-btn" id="bn-in" onclick="goTab('in')"><span>Stock In</span></button>
+    <button class="nav-btn" id="bn-out" onclick="goTab('out')"><span>Stock Out</span></button>
+    <button class="nav-btn" id="bn-app" onclick="goTab('app')"><span>Approve</span><span class="dot-badge" id="navPendBadge" style="display:none;">0</span></button>
+    <button class="nav-btn" id="bn-more" onclick="goTab('more')"><span>More</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'erp_mobile_state_v1';
+    const FB_URL_KEY = 'erp_fb_url_v1';
+
+    const initialState = {
+      users: [
+        {
+          id: 'u_admin',
+          name: 'Main Admin (Owner)',
+          pin: '1234',
+          perms: { in: true, out: true, rates: true, app: true, items: true, parties: true, users: true }
+        },
+        {
+          id: 'u_mgr',
+          name: 'Store Manager',
+          pin: '1111',
+          perms: { in: true, out: true, rates: false, app: false, items: false, parties: false, users: false }
+        }
+      ],
+      items: [
+        { id: 'it1', name: 'Chicken Breast', unit: 'kg', rate: 950, min: 15, stock: 40 },
+        { id: 'it2', name: 'Mozzarella Cheese', unit: 'kg', rate: 1650, min: 10, stock: 7 },
+        { id: 'it3', name: 'Pizza Box 12"', unit: 'pcs', rate: 50, min: 100, stock: 220 }
+      ],
+      parties: [
+        { id: 'pt1', name: 'Al-Noor Poultry', phone: '0300-1122334' },
+        { id: 'pt2', name: 'City Packaging Co.', phone: '0321-9988776' }
+      ],
+      ledger: [
+        { date: '2026-12-01', partyId: 'pt1', desc: 'Opening Balance', cr: 15000, dr: 0 }
+      ],
+      pending: [],
+      invoices: [],
+      invSeq: 501
+    };
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.items)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Local state parse failed:', err);
+      }
+      return JSON.parse(JSON.stringify(initialState));
+    }
+
+    let state = loadInitialState();
+    let currentUser = null;
+    let fbUrl = localStorage.getItem(FB_URL_KEY) || '';
+    let inCart = [];
+    let outCart = [];
+    let syncTimer = null;
+
+    function showMessage(text, tone = 'info') {
+      const el = document.getElementById('feedbackBanner');
+      el.textContent = text;
+      el.className = `message-banner ${tone}`;
+      clearTimeout(showMessage._timer);
+      showMessage._timer = setTimeout(() => {
+        el.className = 'message-banner';
+        el.textContent = '';
+      }, 4200);
+    }
+
+    function canRates() {
+      return !!(currentUser && currentUser.perms && currentUser.perms.rates);
+    }
+
+    function money(v) {
+      if (!canRates()) return '••••';
+      return 'Rs. ' + Number(v || 0).toLocaleString();
+    }
+
+    function initLogin() {
+      const sel = document.getElementById('loginUserSelect');
+      sel.innerHTML = state.users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+      if (fbUrl) {
+        document.getElementById('fbUrlInput').value = fbUrl;
+        startCloudSync();
+      } else {
+        setSyncBadge(false);
+      }
+    }
+
+    function doLogin() {
+      const uid = document.getElementById('loginUserSelect').value;
+      const pin = document.getElementById('loginPin').value.trim();
+      const user = state.users.find(u => u.id === uid);
+      if (!user || user.pin !== pin) {
+        showMessage('Galat PIN! Main Admin PIN: 1234 aur Store Manager PIN: 1111 hai.', 'error');
+        return;
+      }
+      currentUser = user;
+      document.getElementById('loginPin').value = '';
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      document.getElementById('bottomNav').style.display = 'flex';
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+      document.getElementById('hdrUserSub').textContent = `${user.name} • Rates: ${canRates() ? 'Visible' : 'Hidden'}`;
+      showMessage(`Welcome ${user.name}`, 'success');
+      goTab('home');
+      renderUI();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      inCart = [];
+      outCart = [];
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('bottomNav').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'block';
+      document.getElementById('hdrUserSub').textContent = 'PIN Login Required';
+      initLogin();
+    }
+
+    function goTab(tab) {
+      if (!currentUser) return;
+      if (tab === 'in' && !currentUser.perms.in) {
+        showMessage('Is user ko Stock In ki access nahi hai.', 'error');
+        return;
+      }
+      if (tab === 'out' && !currentUser.perms.out) {
+        showMessage('Is user ko Stock Out ki access nahi hai.', 'error');
+        return;
+      }
+      if (tab === 'app' && !currentUser.perms.app) {
+        showMessage('Sirf Admin Approvals approve kar sakta hai.', 'error');
+        return;
+      }
+
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      const targetSec = document.getElementById('sec-' + tab);
+      const targetBtn = document.getElementById('bn-' + tab);
+      if (targetSec) targetSec.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+      renderUI();
+    }
+
+    function persistAndSync() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Failed saving local storage:', err);
+      }
+
+      if (fbUrl) {
+        const clean = fbUrl.replace(/\/+$/, '');
+        fetch(`${clean}/erpData.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        })
+          .then(res => {
+            if (!res.ok) throw new Error('Firebase write failed');
+            setSyncBadge(true);
+          })
+          .catch(() => setSyncBadge(false));
+      }
+      renderUI();
+    }
+
+    function setSyncBadge(live) {
+      const el = document.getElementById('syncStatus');
+      if (!fbUrl) {
+        el.textContent = 'Local Mode';
+        el.className = 'sync-pill';
+      } else if (live) {
+        el.textContent = 'Cloud Live';
+        el.className = 'sync-pill live';
+      } else {
+        el.textContent = 'Sync Retry';
+        el.className = 'sync-pill';
+      }
+    }
+
+    function saveFirebaseUrl() {
+      const url = document.getElementById('fbUrlInput').value.trim();
+      if (!url.startsWith('https://')) {
+        showMessage('Valid https:// Firebase Realtime Database URL enter karein.', 'error');
+        return;
+      }
+      fbUrl = url;
+      localStorage.setItem(FB_URL_KEY, fbUrl);
+      persistAndSync();
+      startCloudSync();
+      showMessage('Firebase Cloud Sync connected!', 'success');
+    }
+
+    function clearFirebaseUrl() {
+      fbUrl = '';
+      localStorage.removeItem(FB_URL_KEY);
+      document.getElementById('fbUrlInput').value = '';
+      if (syncTimer) {
+        clearInterval(syncTimer);
+        syncTimer = null;
+      }
+      setSyncBadge(false);
+      showMessage('Cloud Sync disconnected. Local mode active.', 'info');
+    }
+
+    function startCloudSync() {
+      if (!fbUrl) return;
+      if (syncTimer) clearInterval(syncTimer);
+      const clean = fbUrl.replace(/\/+$/, '');
+
+      const pullData = () => {
+        fetch(`${clean}/erpData.json`)
+          .then(res => {
+            if (!res.ok) throw new Error('Firebase read failed');
+            return res.json();
+          })
+          .then(data => {
+            setSyncBadge(true);
+            if (data && Array.isArray(data.items) && Array.isArray(data.users)) {
+              state = data;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              if (currentUser) {
+                currentUser = state.users.find(u => u.id === currentUser.id) || currentUser;
+                document.getElementById('hdrUserSub').textContent = `${currentUser.name} • Rates: ${canRates() ? 'Visible' : 'Hidden'}`;
+                renderUI();
+              }
+            }
+          })
+          .catch(() => setSyncBadge(false));
+      };
+
+      pullData();
+      syncTimer = setInterval(pullData, 4000);
+    }
+
+    function renderUI() {
+      if (!currentUser) return;
+      const p = currentUser.perms;
+
+      document.getElementById('bn-in').style.display = p.in ? 'flex' : 'none';
+      document.getElementById('bn-out').style.display = p.out ? 'flex' : 'none';
+      document.getElementById('bn-app').style.display = p.app ? 'flex' : 'none';
+
+      const pendCount = state.pending.length;
+      const badge = document.getElementById('navPendBadge');
+      badge.textContent = pendCount;
+      badge.style.display = pendCount > 0 && p.app ? 'inline-block' : 'none';
+
+      // Dashboard stats
+      document.getElementById('stItems').textContent = state.items.length;
+      document.getElementById('stLow').textContent = state.items.filter(i => Number(i.stock) <= Number(i.min)).length;
+      document.getElementById('stVal').textContent = money(state.items.reduce((sum, i) => sum + (Number(i.stock) * Number(i.rate)), 0));
+      document.getElementById('stPend').textContent = pendCount;
+
+      document.getElementById('homeStockBody').innerHTML = state.items.map(item => {
+        const isLow = Number(item.stock) <= Number(item.min);
+        return `<tr>
+          <td><strong>${item.name}</strong></td>
+          <td>${item.stock} ${item.unit}</td>
+          <td>${item.min} ${item.unit}</td>
+          <td>${money(item.rate)}</td>
+          <td><span class="badge ${isLow ? 'b-low' : 'b-ok'}">${isLow ? 'Low Stock' : 'In Stock'}</span></td>
+        </tr>`;
+      }).join('');
+
+      // Stock In setup
+      document.getElementById('inNotice').style.display = p.app ? 'none' : 'block';
+      document.getElementById('inNotice').textContent = 'Aap ki purchase entry Admin Approval ke liye bheji jaye gi. Approval ke baad invoice banay gi.';
+      document.getElementById('inRateBox').style.display = canRates() ? 'block' : 'none';
+      document.getElementById('inGrandTotal').style.display = canRates() ? 'block' : 'none';
+
+      const prevParty = document.getElementById('inParty').value;
+      document.getElementById('inParty').innerHTML = state.parties.map(pt => `<option value="${pt.id}">${pt.name}</option>`).join('');
+      if (prevParty && state.parties.some(pt => pt.id === prevParty)) document.getElementById('inParty').value = prevParty;
+
+      const prevInItem = document.getElementById('inItem').value;
+      document.getElementById('inItem').innerHTML = state.items.map(it => `<option value="${it.id}">${it.name} (${it.unit})</option>`).join('');
+      if (prevInItem && state.items.some(it => it.id === prevInItem)) document.getElementById('inItem').value = prevInItem;
+
+      if (!document.getElementById('inDate').value) {
+        document.getElementById('inDate').value = new Date().toISOString().slice(0, 10);
+      }
+      syncInRate();
+      renderInCart();
+
+      // Stock Out setup
+      document.getElementById('outNotice').style.display = p.app ? 'none' : 'block';
+      document.getElementById('outNotice').textContent = 'Department stock issue entry Admin Approval ke baad stock se minus hogi.';
+
+      const prevOutItem = document.getElementById('outItem').value;
+      document.getElementById('outItem').innerHTML = state.items.map(it => `<option value="${it.id}">${it.name} (Avail: ${it.stock} ${it.unit})</option>`).join('');
+      if (prevOutItem && state.items.some(it => it.id === prevOutItem)) document.getElementById('outItem').value = prevOutItem;
+
+      if (!document.getElementById('outDate').value) {
+        document.getElementById('outDate').value = new Date().toISOString().slice(0, 10);
+      }
+      renderOutCart();
+
+      // Pending approvals & invoices
+      document.getElementById('pendingList').innerHTML = pendCount
+        ? state.pending.map((req, idx) => `
+          <div class="pending-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${req.type}</strong>
+              <span class="badge b-pend">Pending</span>
+            </div>
+            <div class="pending-meta">By: ${req.by} • ${req.target} • ${req.date}</div>
+            <div style="font-size:0.84rem;">${req.lines.map(l => `${l.name}: ${l.qty} ${l.unit}`).join(', ')}</div>
+            <div style="margin-top:6px; font-weight:700;">Amount: ${money(req.total)}</div>
+            <div class="pending-actions">
+              <button class="btn btn-inline btn-ok" onclick="approveReq(${idx})">Approve &amp; Create Invoice</button>
+              <button class="btn btn-inline btn-no" onclick="rejectReq(${idx})">Reject</button>
+            </div>
+          </div>
+        `).join('')
+        : '<p style="color:var(--muted); font-size:0.84rem; margin:0;">Koi pending request nahi hai.</p>';
+
+      document.getElementById('invBody').innerHTML = state.invoices.length
+        ? state.invoices.map(inv => `<tr>
+            <td><strong>${inv.no}</strong></td>
+            <td>${inv.date}</td>
+            <td>${inv.type}</td>
+            <td>${inv.target}</td>
+            <td>${money(inv.total)}</td>
+            <td>${inv.by}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Abhi koi invoice approve nahi hui.</td></tr>';
+
+      // More sections permissions
+      document.getElementById('cloudCard').style.display = p.users ? 'block' : 'none';
+      document.getElementById('itemsCard').style.display = p.items ? 'block' : 'none';
+      document.getElementById('mItemRateWrap').style.display = canRates() ? 'block' : 'none';
+      document.getElementById('partiesCard').style.display = p.parties ? 'block' : 'none';
+      document.getElementById('payBox').style.display = canRates() ? 'block' : 'none';
+      document.getElementById('usersCard').style.display = p.users ? 'block' : 'none';
+
+      const prevPayParty = document.getElementById('mPayParty').value;
+      document.getElementById('mPayParty').innerHTML = state.parties.map(pt => `<option value="${pt.id}">${pt.name}</option>`).join('');
+      if (prevPayParty && state.parties.some(pt => pt.id === prevPayParty)) document.getElementById('mPayParty').value = prevPayParty;
+
+      let runningBal = 0;
+      document.getElementById('mLedgerBody').innerHTML = state.ledger.map(entry => {
+        const party = state.parties.find(x => x.id === entry.partyId);
+        runningBal += (Number(entry.cr || 0) - Number(entry.dr || 0));
+        return `<tr>
+          <td>${entry.date}</td>
+          <td>${party ? party.name : 'Party'}</td>
+          <td>${entry.desc}</td>
+          <td>${entry.cr ? money(entry.cr) : '-'}</td>
+          <td>${entry.dr ? money(entry.dr) : '-'}</td>
+          <td><strong>${money(runningBal)}</strong></td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('mUsersBody').innerHTML = state.users.map(u => `<tr>
+        <td><strong>${u.name}</strong></td>
+        <td>${u.pin}</td>
+        <td>${u.perms.rates ? 'Visible' : 'Hidden'}</td>
+        <td>${u.perms.app ? 'Admin' : 'Approval Req.'}</td>
+      </tr>`).join('');
+    }
+
+    function syncInRate() {
+      const item = state.items.find(x => x.id === document.getElementById('inItem').value);
+      if (item) {
+        document.getElementById('inRate').value = item.rate;
+      }
+    }
+
+    function addInItem() {
+      const item = state.items.find(x => x.id === document.getElementById('inItem').value);
+      const qty = parseFloat(document.getElementById('inQty').value);
+      const rate = canRates() ? parseFloat(document.getElementById('inRate').value) : Number(item ? item.rate : 0);
+
+      if (!item || !qty || qty <= 0) {
+        showMessage('Sahi quantity enter karein.', 'error');
+        return;
+      }
+      if (canRates() && (isNaN(rate) || rate < 0)) {
+        showMessage('Sahi rate enter karein.', 'error');
+        return;
+      }
+
+      inCart.push({ id: item.id, name: item.name, unit: item.unit, qty, rate });
+      document.getElementById('inQty').value = '';
+      renderInCart();
+    }
+
+    function renderInCart() {
+      let total = 0;
+      document.getElementById('inCartBody').innerHTML = inCart.length
+        ? inCart.map((line, idx) => {
+            const sub = line.qty * line.rate;
+            total += sub;
+            return `<tr>
+              <td>${line.name}</td>
+              <td>${line.qty} ${line.unit}</td>
+              <td>${money(line.rate)}</td>
+              <td>${money(sub)}</td>
+              <td><button class="btn btn-inline btn-no" onclick="inCart.splice(${idx},1);renderInCart()">Remove</button></td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Koi item add nahi kiya gaya.</td></tr>';
+      document.getElementById('inGrandTotal').textContent = 'Total: ' + money(total);
+    }
+
+    function submitIn() {
+      if (!inCart.length) {
+        showMessage('Pehle kam az kam aik item purchase cart mein add karein.', 'error');
+        return;
+      }
+      const party = state.parties.find(x => x.id === document.getElementById('inParty').value);
+      if (!party) {
+        showMessage('Supplier party select karein.', 'error');
+        return;
+      }
+
+      const req = {
+        type: 'Purchase (Stock In)',
+        date: document.getElementById('inDate').value || new Date().toISOString().slice(0, 10),
+        pay: document.getElementById('inPay').value,
+        partyId: party.id,
+        target: party.name,
+        by: currentUser.name,
+        lines: [...inCart],
+        total: inCart.reduce((sum, l) => sum + (l.qty * l.rate), 0)
+      };
+
+      inCart = [];
+      if (currentUser.perms.app) {
+        finalizeReq(req);
+        showMessage('Purchase approve ho gayi aur invoice ban gayi!', 'success');
+      } else {
+        state.pending.push(req);
+        persistAndSync();
+        showMessage('Purchase entry Admin Approval ke liye bhej di gayi hai.', 'info');
+      }
+    }
+
+    function addOutItem() {
+      const item = state.items.find(x => x.id === document.getElementById('outItem').value);
+      const qty = parseFloat(document.getElementById('outQty').value);
+      if (!item || !qty || qty <= 0) {
+        showMessage('Sahi issue quantity enter karein.', 'error');
+        return;
+      }
+
+      const alreadyQueued = outCart
+        .filter(line => line.id === item.id)
+        .reduce((sum, line) => sum + line.qty, 0);
+
+      if (qty + alreadyQueued > Number(item.stock)) {
+        showMessage(`Available stock (${item.stock} ${item.unit}) se zyada quantity issue nahi ho sakti.`, 'error');
+        return;
+      }
+
+      outCart.push({ id: item.id, name: item.name, unit: item.unit, qty, rate: Number(item.rate) });
+      document.getElementById('outQty').value = '';
+      renderOutCart();
+    }
+
+    function renderOutCart() {
+      document.getElementById('outCartBody').innerHTML = outCart.length
+        ? outCart.map((line, idx) => `<tr>
+            <td>${line.name}</td>
+            <td>${line.qty} ${line.unit}</td>
+            <td>${money(line.qty * line.rate)}</td>
+            <td><button class="btn btn-inline btn-no" onclick="outCart.splice(${idx},1);renderOutCart()">Remove</button></td>
+          </tr>`).join('')
+        : '<tr><td colspan="4" style="text-align:center; color:var(--muted);">Koi item issue list mein nahi hai.</td></tr>';
+    }
+
+    function submitOut() {
+      if (!outCart.length) {
+        showMessage('Pehle issue karne ke liye item add karein.', 'error');
+        return;
+      }
+
+      const req = {
+        type: 'Stock Out (Dept)',
+        date: document.getElementById('outDate').value || new Date().toISOString().slice(0, 10),
+        target: document.getElementById('outDept').value,
+        by: currentUser.name,
+        lines: [...outCart],
+        total: outCart.reduce((sum, l) => sum + (l.qty * l.rate), 0)
+      };
+
+      outCart = [];
+      if (currentUser.perms.app) {
+        finalizeReq(req);
+        showMessage('Department stock issue approve ho gaya aur voucher ban gaya!', 'success');
+      } else {
+        state.pending.push(req);
+        persistAndSync();
+        showMessage('Stock Out request Admin Approval ke liye bhej di gayi hai.', 'info');
+      }
+    }
+
+    function finalizeReq(req) {
+      const invNo = 'INV-' + (state.invSeq++);
+
+      if (req.type.includes('Purchase')) {
+        req.lines.forEach(line => {
+          const item = state.items.find(x => x.id === line.id);
+          if (item) {
+            item.stock = Number((Number(item.stock) + Number(line.qty)).toFixed(2));
+            if (canRates() || currentUser.perms.app) {
+              item.rate = Number(line.rate);
+            }
+          }
+        });
+        state.ledger.push({
+          date: req.date,
+          partyId: req.partyId,
+          desc: `${invNo} (${req.pay})`,
+          cr: Number(req.total),
+          dr: req.pay === 'Credit' ? 0 : Number(req.total)
+        });
+      } else {
+        req.lines.forEach(line => {
+          const item = state.items.find(x => x.id === line.id);
+          if (item) {
+            item.stock = Math.max(0, Number((Number(item.stock) - Number(line.qty)).toFixed(2)));
+          }
+        });
+      }
+
+      state.invoices.unshift({
+        no: invNo,
+        date: req.date,
+        type: req.type,
+        target: req.target,
+        total: Number(req.total),
+        by: currentUser.name
+      });
+
+      persistAndSync();
+    }
+
+    function approveReq(idx) {
+      const req = state.pending[idx];
+      if (!req) return;
+      state.pending.splice(idx, 1);
+      finalizeReq(req);
+      showMessage('Request approve ho gayi aur invoice generate ho gayi!', 'success');
+    }
+
+    function rejectReq(idx) {
+      const req = state.pending[idx];
+      if (!req) return;
+      state.pending.splice(idx, 1);
+      persistAndSync();
+      showMessage('Pending request reject kar di gayi.', 'info');
+    }
+
+    function saveMasterItem() {
+      const name = document.getElementById('mItemName').value.trim();
+      const unit = document.getElementById('mItemUnit').value.trim() || 'pcs';
+      const rate = canRates() ? (parseFloat(document.getElementById('mItemRate').value) || 0) : 0;
+      const min = parseFloat(document.getElementById('mItemMin').value) || 5;
+
+      if (!name) {
+        showMessage('Item ka naam enter karein.', 'error');
+        return;
+      }
+
+      const existing = state.items.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.unit = unit;
+        existing.min = min;
+        if (canRates()) existing.rate = rate;
+      } else {
+        state.items.push({ id: 'it' + Date.now(), name, unit, rate, min, stock: 0 });
+      }
+
+      document.getElementById('mItemName').value = '';
+      persistAndSync();
+      showMessage('Item save ho gaya!', 'success');
+    }
+
+    function addMasterParty() {
+      const name = document.getElementById('mPartyName').value.trim();
+      const phone = document.getElementById('mPartyPhone').value.trim();
+      if (!name) {
+        showMessage('Party ka naam enter karein.', 'error');
+        return;
+      }
+      state.parties.push({ id: 'pt' + Date.now(), name, phone });
+      document.getElementById('mPartyName').value = '';
+      document.getElementById('mPartyPhone').value = '';
+      persistAndSync();
+      showMessage('Nayi party add ho gayi!', 'success');
+    }
+
+    function addPartyPay() {
+      const partyId = document.getElementById('mPayParty').value;
+      const amt = parseFloat(document.getElementById('mPayAmt').value);
+      if (!partyId || !amt || amt <= 0) {
+        showMessage('Sahi payment amount enter karein.', 'error');
+        return;
+      }
+      state.ledger.push({
+        date: new Date().toISOString().slice(0, 10),
+        partyId,
+        desc: 'Payment Paid',
+        cr: 0,
+        dr: amt
+      });
+      document.getElementById('mPayAmt').value = '';
+      persistAndSync();
+      showMessage('Party payment ledger mein record ho gayi!', 'success');
+    }
+
+    function addSystemUser() {
+      const name = document.getElementById('uName').value.trim();
+      const pin = document.getElementById('uPin').value.trim();
+      if (!name || pin.length < 4) {
+        showMessage('User ka naam aur kam az kam 4 digits ka PIN enter karein.', 'error');
+        return;
+      }
+
+      state.users.push({
+        id: 'u' + Date.now(),
+        name,
+        pin,
+        perms: {
+          in: document.getElementById('up_in').checked,
+          out: document.getElementById('up_out').checked,
+          rates: document.getElementById('up_rates').checked,
+          app: document.getElementById('up_app').checked,
+          items: document.getElementById('up_items').checked,
+          parties: document.getElementById('up_parties').checked,
+          users: document.getElementById('up_users').checked
+        }
+      });
+
+      document.getElementById('uName').value = '';
+      document.getElementById('uPin').value = '';
+      persistAndSync();
+      showMessage(`User "${name}" create ho gaya!`, 'success');
+    }
+
+    function exportStockCSV() {
+      let csv = 'Item Name,Unit,Available Stock,Min Alert,Rate,Total Value\n';
+      state.items.forEach(item => {
+        const rateText = canRates() ? item.rate : 'Hidden';
+        const valText = canRates() ? (Number(item.stock) * Number(item.rate)) : 'Hidden';
+        csv += `"${item.name.replace(/"/g, '""')}","${item.unit}",${item.stock},${item.min},"${rateText}","${valText}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'restaurant_store_stock.csv';
+      link.click();
+      showMessage('Stock CSV download ho gayi.', 'success');
+    }
+
+    initLogin();
+  </script>
+</body>
+</html>
